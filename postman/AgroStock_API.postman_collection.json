@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "AgroStock API v2 (Railway)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección oficial para verificar autenticación JWT, RBAC, trazabilidad DIIO y sincronización batch offline-first."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://function-bun-production-569d7430.up.railway.app"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Healthcheck",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "2. Login Operario (14821903K)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.access_token) { pm.collectionVariables.set('accessToken', jsonData.access_token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rut\": \"14821903K\",\n  \"pin\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "3. Listar Insumos (Bearer JWT)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/insumos"
+      }
+    },
+    {
+      "name": "4. Verificar DIIO (CL-123456789)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/animales/CL-123456789"
+      }
+    },
+    {
+      "name": "5. Batch Sync Offline-First",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transacciones\": [\n    {\n      \"client_transaction_id\": \"{{$guid}}\",\n      \"insumo_id\": \"1\",\n      \"tipo_movimiento\": \"EGRESO\",\n      \"cantidad\": 1.0,\n      \"observacion\": \"Prueba Postman\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/sync/batch"
+      }
+    }
+  ]
+}

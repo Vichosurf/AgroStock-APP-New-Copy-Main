@@ -1,0 +1,2 @@
+# pubspec.yaml (Flutter) en la raíz hace que Nixpacks detecte Dart; forzar Python.
+providers = ["python"]
